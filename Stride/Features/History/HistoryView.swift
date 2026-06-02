@@ -13,6 +13,7 @@ struct HistoryView: View {
     private var runs: [Run]
 
     @State private var runToDelete: Run?
+    @State private var insight = InsightViewModel(service: InsightServiceFactory.make())
     @Environment(PreferencesStore.self) private var preferences
 
     private var unit: DistanceUnit {
@@ -29,6 +30,7 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("History")
+            .task(id: runs.count) { await insight.load(runs: runs, unit: unit) }
         }
     }
 
@@ -42,6 +44,11 @@ struct HistoryView: View {
 
     private var runList: some View {
         List {
+            if insight.state != .unavailable {
+                Section {
+                    InsightCard(state: insight.state)
+                }
+            }
             Section {
                 RunChartsView(runs: runs)
                     .padding(.vertical, Spacing.sm)

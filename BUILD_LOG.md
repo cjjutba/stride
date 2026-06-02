@@ -79,3 +79,9 @@ milestones), and a Siri/Shortcuts "Start a run" intent — all build + gate gree
 (82/82). **🔴 Awaiting CJ on-device:** Live Activity/Dynamic Island, the widget
 on a home screen, and the Siri shortcut (the simulator can't fully exercise
 these). → Proceed to `05-phase-polish-ai-launch.md`.
+
+## Phase 5 — Polish + on-device AI + launch
+
+| Task | Summary | Gate | On-device smoke |
+|---|---|---|---|
+| 5.1 | On-device AI weekly insight (Foundation Models): `@Generable RunInsight {summary, highlights[], suggestion}`; `InsightGenerating` protocol → real `FoundationModelsInsightService` (`SystemLanguageModel.default.availability` check → `LanguageModelSession().respond(to:generating:)`, on-device, no key/network) + `StubInsightService` (sim/screenshots) + fake; `InsightViewModel` (loaded/loading/unavailable/failed, aggregate-numbers-only input — no PII); `InsightCard` on History that **degrades to charts-only** when unavailable. | ✅ **build + 87/87 tests green** (5 insight tests: both branches stubbed, no-PII input) · card renders (screenshot via stub) · SwiftLint/SwiftFormat clean · Foundation Models API verified vs Context7 | 🔴 **CJ on-device smoke:** a real insight generates on a capable device; degrades cleanly where it can't |
