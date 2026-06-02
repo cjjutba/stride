@@ -32,6 +32,9 @@ final class RunSessionStore {
     private(set) var splits: [SplitData] = []
     private(set) var startedAt: Date?
     private(set) var endedAt: Date?
+    /// The current location authorization status, observed live so the run
+    /// screen can show the right permission state.
+    private(set) var authorizationStatus: CLAuthorizationStatus
 
     /// Unit preference, which sets the split length (km vs mile).
     var distanceUnit: DistanceUnit
@@ -63,6 +66,7 @@ final class RunSessionStore {
     private var activeSplitDistanceMeters: Double = 1000
     private var paceSamples: [(distance: Double, time: TimeInterval)] = []
     private var locationTask: Task<Void, Never>?
+    private var authorizationTask: Task<Void, Never>?
 
     init(
         locationProvider: LocationProviding,
@@ -80,6 +84,23 @@ final class RunSessionStore {
         self.maxPlausibleSpeed = maxPlausibleSpeed
         self.currentPaceWindow = currentPaceWindow
         self.now = now
+        authorizationStatus = locationProvider.authorizationStatus
+        observeAuthorization()
+    }
+
+    /// Requests location permission (the system prompt). Background tracking is
+    /// then escalated to "always" when a run actually starts.
+    func requestAuthorization() {
+        locationProvider.requestWhenInUseAuthorization()
+    }
+
+    private func observeAuthorization() {
+        let stream = locationProvider.authorizationUpdates()
+        authorizationTask = Task { [weak self] in
+            for await status in stream {
+                self?.authorizationStatus = status
+            }
+        }
     }
 
     // MARK: - Controls
@@ -94,6 +115,10 @@ final class RunSessionStore {
         segmentStart = timestamp
         state = .active
         locationProvider.startUpdates()
+        // Escalate to "always" so tracking survives backgrounding / screen-lock.
+        if authorizationStatus == .authorizedWhenInUse {
+            locationProvider.requestAlwaysAuthorization()
+        }
         subscribeToLocations()
     }
 
