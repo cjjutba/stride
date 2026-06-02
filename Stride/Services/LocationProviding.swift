@@ -4,6 +4,10 @@ import CoreLocation
 /// driven by either the real `CLLocationManager` (Phase 2.2) or a fake in tests.
 /// The implementation owns the authorization state machine and emits filtered
 /// location fixes.
+///
+/// `@MainActor`-isolated: the real `CLLocationManager` and its delegate run on
+/// the main actor, and the engine that consumes this is also `@MainActor`.
+@MainActor
 protocol LocationProviding: AnyObject {
     /// The current CoreLocation authorization status. Exposed as the raw
     /// `CLAuthorizationStatus` (not the flattened `PermissionStatus`) so callers

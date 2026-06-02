@@ -5,6 +5,7 @@ import XCTest
 
 /// Verifies the location/health abstractions are swappable with fakes and that
 /// framework authorization statuses map onto the app's unified `PermissionStatus`.
+@MainActor
 final class PermissionAbstractionsTests: XCTestCase {
     func testFakeLocationProviderBuffersAndEmitsScriptedFixes() async {
         let provider = FakeLocationProvider(authorizationStatus: .authorizedWhenInUse)

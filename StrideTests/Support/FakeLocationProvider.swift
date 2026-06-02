@@ -8,6 +8,7 @@ import CoreLocation
 /// keep the stream; the location stream buffers fixes, so `emit(_:)` may be
 /// called before or after subscribing. `stopUpdates()` pauses delivery without
 /// ending the stream (so start → stop → start works); `finishLocations()` ends it.
+@MainActor
 final class FakeLocationProvider: LocationProviding {
     private(set) var authorizationStatus: CLAuthorizationStatus
     private(set) var requestWhenInUseCallCount = 0

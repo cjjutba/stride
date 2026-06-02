@@ -8,11 +8,13 @@ import SwiftUI
 @main
 struct StrideApp: App {
     @State private var navigation = AppNavigation()
+    @State private var runSession = RunSessionFactory.make()
 
     var body: some Scene {
         WindowGroup {
             RootTabView()
                 .environment(navigation)
+                .environment(runSession)
         }
         .modelContainer(StrideModelContainer.shared)
     }
