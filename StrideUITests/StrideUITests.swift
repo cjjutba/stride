@@ -56,15 +56,17 @@ final class StrideUITests: XCTestCase {
         app.launchArguments += ["-StrideResetStore", "-StrideSeedDemo", "-StrideStartTab", "history"]
         app.launch()
 
-        let firstRow = app.cells.firstMatch
-        XCTAssertTrue(firstRow.waitForExistence(timeout: 10), "seeded runs should appear in History")
+        // The newest seeded run is 5.00 km; target its row (the charts card is the
+        // first cell, so don't use cells.firstMatch).
+        let runCell = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "5.00 km")).firstMatch
+        XCTAssertTrue(runCell.waitForExistence(timeout: 10), "seeded runs should appear in History")
 
-        firstRow.tap()
+        runCell.tap()
         XCTAssertTrue(app.staticTexts["Distance"].waitForExistence(timeout: 5), "tapping a run opens its detail")
         XCTAssertTrue(app.staticTexts["Splits"].exists, "detail shows the per-split table")
         app.navigationBars.buttons.firstMatch.tap() // back
 
-        let rowToDelete = app.cells.firstMatch
+        let rowToDelete = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "5.00 km")).firstMatch
         rowToDelete.swipeLeft()
         app.buttons["Delete"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Delete Run"].waitForExistence(timeout: 5))

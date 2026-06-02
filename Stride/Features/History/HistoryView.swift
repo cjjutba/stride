@@ -41,15 +41,21 @@ struct HistoryView: View {
 
     private var runList: some View {
         List {
-            ForEach(runs) { run in
-                NavigationLink {
-                    RunDetailView(run: run)
-                } label: {
-                    RunRow(run: run, unit: unit)
-                }
+            Section {
+                RunChartsView(runs: runs)
+                    .padding(.vertical, Spacing.sm)
             }
-            .onDelete { offsets in
-                if let index = offsets.first { runToDelete = runs[index] }
+            Section("Runs") {
+                ForEach(runs) { run in
+                    NavigationLink {
+                        RunDetailView(run: run)
+                    } label: {
+                        RunRow(run: run, unit: unit)
+                    }
+                }
+                .onDelete { offsets in
+                    if let index = offsets.first { runToDelete = runs[index] }
+                }
             }
         }
         .confirmationDialog(
