@@ -5,13 +5,15 @@ import SwiftUI
 /// Stride is a private, on-device running & workout tracker. All persistence is
 /// local (SwiftData) — see `design/data-model.md`. The on-device SwiftData
 /// `ModelContainer` is wired in Task 1.3 once the `@Model` types
-/// (`Run`, `RoutePoint`, `Split`, `Preferences`) exist; the app shell below is
-/// the buildable skeleton from Task 1.1.
+/// (`Run`, `RoutePoint`, `Split`, `Preferences`) exist.
 @main
 struct StrideApp: App {
+    @State private var navigation = AppNavigation()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootTabView()
+                .environment(navigation)
         }
         // Persistence: the on-device SwiftData ModelContainer is wired here in
         // Task 1.3, e.g. `.modelContainer(StrideModelContainer.shared)`.

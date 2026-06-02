@@ -20,3 +20,4 @@ XcodeGen 2.45.4 · SwiftLint 0.63.3 · SwiftFormat 0.61.1. Project generated fro
 | Task | Summary | Gate | On-device smoke |
 |---|---|---|---|
 | 1.1 | Scaffold SwiftUI app `Stride` (iOS 26, Swift 6 strict concurrency) via XcodeGen; folder structure per `architecture.md`; app entry; SwiftLint/SwiftFormat configs; `.gitignore`; git init. | ✅ build SUCCEEDED · launches in sim (screenshot) · SwiftLint + SwiftFormat clean · self-verified | — |
+| 1.2 | Design system (Spacing/Radius/Metrics, semantic `StrideColor` tokens, Dynamic-Type typography, `StatTile`/`PrimaryButton`/`strideCard`) + `@Observable` `AppNavigation` + `RootTabView` (Run/History/Settings, modern `Tab` API) with placeholder screens. | ✅ build + launch green · tab shell renders (screenshot) · SwiftLint/SwiftFormat clean · adversarial reviewer PASS (fixed: AA contrast via `AccentFill`, tokenized control height, `@ScaledMetric` glyph, `Layout`→`Metrics` to dodge SwiftUI protocol clash) | — |
