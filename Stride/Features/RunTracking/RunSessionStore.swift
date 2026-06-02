@@ -44,6 +44,9 @@ final class RunSessionStore {
     /// so it keeps checkpointing while the app is backgrounded / screen-locked.
     var onCheckpoint: ((RunSessionStore) -> Void)?
 
+    /// Invoked each time a split (km/mile) completes — drives milestone alerts.
+    var onSplit: ((SplitData) -> Void)?
+
     // MARK: - Dependencies & tuning
 
     private let locationProvider: LocationProviding
@@ -287,12 +290,14 @@ final class RunSessionStore {
             let lapTime = movingDuration - movingTimeAtLastSplit
             movingTimeAtLastSplit = movingDuration
             let pace = lapTime / (splitDistance / 1000)
-            splits.append(SplitData(
+            let split = SplitData(
                 index: splits.count + 1,
                 distanceMeters: splitDistance,
                 durationSeconds: lapTime,
                 paceSecPerKm: pace
-            ))
+            )
+            splits.append(split)
+            onSplit?(split)
         }
     }
 

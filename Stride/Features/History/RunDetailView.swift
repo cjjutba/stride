@@ -5,9 +5,10 @@ import SwiftUI
 /// per-split table.
 struct RunDetailView: View {
     let run: Run
+    @Environment(PreferencesStore.self) private var preferences
 
     private var unit: DistanceUnit {
-        .localeDefault
+        preferences.distanceUnit
     }
 
     private var routeCoordinates: [CLLocationCoordinate2D] {

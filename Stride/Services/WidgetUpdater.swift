@@ -7,7 +7,9 @@ import WidgetKit
 @MainActor
 enum WidgetUpdater {
     static func refresh(modelContext: ModelContext) {
-        let runs = (try? PersistenceService(modelContext: modelContext).completedRuns()) ?? []
+        let service = PersistenceService(modelContext: modelContext)
+        let runs = (try? service.completedRuns()) ?? []
+        let unit = (try? service.preferences().distanceUnit) ?? .localeDefault
         let buckets = WeeklyStats.buckets(from: runs, weeks: 8)
 
         let calendar = Calendar.current
@@ -20,7 +22,7 @@ enum WidgetUpdater {
             thisWeekDistanceMeters: buckets.last?.distanceMeters ?? 0,
             thisWeekRunCount: thisWeekRunCount,
             weeklyDistancesMeters: buckets.map(\.distanceMeters),
-            unitRawValue: DistanceUnit.localeDefault.rawValue,
+            unitRawValue: unit.rawValue,
             updatedAt: .now
         )
         WidgetStatsStore.save(snapshot)

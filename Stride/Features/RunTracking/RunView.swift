@@ -9,6 +9,7 @@ struct RunView: View {
     @Environment(RunRecorder.self) private var recorder
     @Environment(HealthSyncService.self) private var healthSync
     @Environment(LiveActivityController.self) private var liveActivity
+    @Environment(PreferencesStore.self) private var preferences
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @State private var showStopConfirmation = false
@@ -174,9 +175,12 @@ struct RunView: View {
     private var controls: some View {
         switch session.state {
         case .idle, .stopped:
-            Button("Start Run") { session.start() }
-                .buttonStyle(.primary)
-                .accessibilityIdentifier("startRunButton")
+            Button("Start Run") {
+                session.distanceUnit = preferences.distanceUnit
+                session.start()
+            }
+            .buttonStyle(.primary)
+            .accessibilityIdentifier("startRunButton")
         case .active:
             HStack(spacing: Spacing.md) {
                 Button("Pause") { session.pause() }

@@ -95,11 +95,11 @@ final class PermissionAbstractionsTests: XCTestCase {
     }
 
     func testPermissionStatusFromCoreLocation() {
-        XCTAssertEqual(PermissionStatus(.notDetermined), .notDetermined)
-        XCTAssertEqual(PermissionStatus(.denied), .denied)
-        XCTAssertEqual(PermissionStatus(.restricted), .restricted)
-        XCTAssertEqual(PermissionStatus(.authorizedAlways), .authorized)
-        XCTAssertEqual(PermissionStatus(.authorizedWhenInUse), .authorized)
+        XCTAssertEqual(PermissionStatus(CLAuthorizationStatus.notDetermined), .notDetermined)
+        XCTAssertEqual(PermissionStatus(CLAuthorizationStatus.denied), .denied)
+        XCTAssertEqual(PermissionStatus(CLAuthorizationStatus.restricted), .restricted)
+        XCTAssertEqual(PermissionStatus(CLAuthorizationStatus.authorizedAlways), .authorized)
+        XCTAssertEqual(PermissionStatus(CLAuthorizationStatus.authorizedWhenInUse), .authorized)
     }
 
     func testPermissionStatusFromHealthKit() {

@@ -13,9 +13,10 @@ struct HistoryView: View {
     private var runs: [Run]
 
     @State private var runToDelete: Run?
+    @Environment(PreferencesStore.self) private var preferences
 
     private var unit: DistanceUnit {
-        .localeDefault
+        preferences.distanceUnit
     }
 
     var body: some View {

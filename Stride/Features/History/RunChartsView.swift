@@ -7,9 +7,10 @@ import SwiftUI
 struct RunChartsView: View {
     let runs: [Run]
     @State private var weeks = 8
+    @Environment(PreferencesStore.self) private var preferences
 
     private var unit: DistanceUnit {
-        .localeDefault
+        preferences.distanceUnit
     }
 
     private var buckets: [WeekBucket] {

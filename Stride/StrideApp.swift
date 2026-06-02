@@ -12,6 +12,10 @@ struct StrideApp: App {
     @State private var recorder = RunRecorder(modelContext: StrideModelContainer.shared.mainContext)
     @State private var healthSync = HealthSyncFactory.make()
     @State private var liveActivity = LiveActivityController()
+    @State private var preferences = PreferencesStore(
+        modelContext: StrideModelContainer.shared.mainContext,
+        scheduler: NotificationManager()
+    )
 
     var body: some Scene {
         WindowGroup {
@@ -21,6 +25,7 @@ struct StrideApp: App {
                 .environment(recorder)
                 .environment(healthSync)
                 .environment(liveActivity)
+                .environment(preferences)
                 .task {
                     // Checkpoint + push the Live Activity from location ingestion
                     // so both keep working while backgrounded / screen-locked.
@@ -28,6 +33,10 @@ struct StrideApp: App {
                         recorder.checkpoint(session)
                         Task { await liveActivity.update(from: session) }
                     }
+                    runSession.onSplit = { split in
+                        Task { await preferences.notifyMilestone(for: split) }
+                    }
+                    runSession.distanceUnit = preferences.distanceUnit
                     configureForLaunchArguments()
                     WidgetUpdater.refresh(modelContext: StrideModelContainer.shared.mainContext)
                 }
