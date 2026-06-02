@@ -10,11 +10,13 @@ struct WorkoutSummary {
     let endedAt: Date
     let distanceMeters: Double
     let activeEnergyKilocalories: Double?
-    let routeCoordinates: [CLLocationCoordinate2D]
+    /// Full route fixes (with timestamps) for the `HKWorkoutRoute`.
+    let route: [CLLocation]
 }
 
 /// Abstraction over Apple Health so the save flow is unit-testable with a fake.
-/// The real implementation (Phase 3.2) wraps `HKHealthStore`.
+/// The real implementation wraps `HKHealthStore` and runs on the main actor.
+@MainActor
 protocol HealthStore: AnyObject {
     /// Whether Health data is available on this device (false on iPad, etc.).
     var isHealthDataAvailable: Bool { get }

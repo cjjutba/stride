@@ -10,6 +10,7 @@ struct StrideApp: App {
     @State private var navigation = AppNavigation()
     @State private var runSession = RunSessionFactory.make()
     @State private var recorder = RunRecorder(modelContext: StrideModelContainer.shared.mainContext)
+    @State private var healthSync = HealthSyncFactory.make()
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,7 @@ struct StrideApp: App {
                 .environment(navigation)
                 .environment(runSession)
                 .environment(recorder)
+                .environment(healthSync)
                 .task {
                     // Checkpoint from location ingestion so it keeps persisting
                     // the in-progress run while backgrounded / screen-locked.

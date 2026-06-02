@@ -68,7 +68,7 @@ final class PermissionAbstractionsTests: XCTestCase {
             endedAt: .now.addingTimeInterval(1800),
             distanceMeters: 5000,
             activeEnergyKilocalories: 320,
-            routeCoordinates: []
+            route: []
         )
         let uuid = try await store.save(summary)
         XCTAssertEqual(store.savedWorkouts.count, 1)
@@ -84,7 +84,7 @@ final class PermissionAbstractionsTests: XCTestCase {
             endedAt: .now,
             distanceMeters: 0,
             activeEnergyKilocalories: nil,
-            routeCoordinates: []
+            route: []
         )
         do {
             _ = try await store.save(summary)

@@ -3,9 +3,12 @@ import Foundation
 
 /// Scriptable test double for `HealthStore`. Records saved workouts and lets
 /// tests simulate authorization outcomes and save failures.
+@MainActor
 final class FakeHealthStore: HealthStore {
     var isHealthDataAvailable = true
     var authorization: PermissionStatus = .notDetermined
+    /// Whether `requestAuthorization()` grants access (set false to simulate a denial).
+    var grantsOnRequest = true
     var saveError: Error?
     var nextWorkoutUUID = UUID()
     private(set) var requestAuthorizationCallCount = 0
@@ -17,7 +20,7 @@ final class FakeHealthStore: HealthStore {
 
     func requestAuthorization() async throws {
         requestAuthorizationCallCount += 1
-        authorization = .authorized
+        authorization = grantsOnRequest ? .authorized : .denied
     }
 
     func save(_ workout: WorkoutSummary) async throws -> UUID {

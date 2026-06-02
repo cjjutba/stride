@@ -7,6 +7,7 @@ import UIKit
 struct RunView: View {
     @Environment(RunSessionStore.self) private var session
     @Environment(RunRecorder.self) private var recorder
+    @Environment(HealthSyncService.self) private var healthSync
     @Environment(\.scenePhase) private var scenePhase
     @State private var showStopConfirmation = false
     @State private var recoveredRun: Run?
@@ -182,7 +183,9 @@ struct RunView: View {
             .confirmationDialog("End this run?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
                 Button("End Run", role: .destructive) {
                     session.stop()
-                    recorder.finish(session)
+                    if let run = recorder.finish(session) {
+                        Task { await healthSync.sync(run) }
+                    }
                 }
                 Button("Keep Running", role: .cancel) {}
             }
