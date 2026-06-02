@@ -6,7 +6,7 @@
 --wrapparameters before-first
 --wrapcollections before-first
 --self remove
---importgrouping testable-bottom
+--importgrouping alpha
 --commas inline
 --trimwhitespace always
 --stripunusedargs closure-only
