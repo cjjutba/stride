@@ -30,5 +30,17 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Stride uses your location to track your run's distance, pace, and route on the map.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Stride needs location access while running, including in the background, so tracking keeps working when your screen is locked.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Stride reads your workouts to show your running history.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Stride saves your completed runs to Apple Health as workouts with their route.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 </dict>
 </plist>
