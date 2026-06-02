@@ -9,9 +9,16 @@ struct RunMapView: View {
     /// Route coordinates, already decimated for smooth rendering.
     let coordinates: [CLLocationCoordinate2D]
     /// Whether to show the live user-location marker (off for static detail maps).
-    var showsUserLocation: Bool = true
+    let showsUserLocation: Bool
 
-    @State private var cameraPosition: MapCameraPosition = .userLocation(fallback: .automatic)
+    @State private var cameraPosition: MapCameraPosition
+
+    init(coordinates: [CLLocationCoordinate2D], showsUserLocation: Bool = true) {
+        self.coordinates = coordinates
+        self.showsUserLocation = showsUserLocation
+        // Follow the user on the live map; fit the whole route on a static map.
+        _cameraPosition = State(initialValue: showsUserLocation ? .userLocation(fallback: .automatic) : .automatic)
+    }
 
     var body: some View {
         Map(position: $cameraPosition) {

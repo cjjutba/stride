@@ -61,6 +61,7 @@ final class StrideUITests: XCTestCase {
 
         firstRow.tap()
         XCTAssertTrue(app.staticTexts["Distance"].waitForExistence(timeout: 5), "tapping a run opens its detail")
+        XCTAssertTrue(app.staticTexts["Splits"].exists, "detail shows the per-split table")
         app.navigationBars.buttons.firstMatch.tap() // back
 
         let rowToDelete = app.cells.firstMatch
