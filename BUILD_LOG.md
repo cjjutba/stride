@@ -88,3 +88,31 @@ these). → Proceed to `05-phase-polish-ai-launch.md`.
 | 5.2 + 5.3 | States & accessibility hardening: adversarial review across every screen → **5.2 PASS** (no dead-ends/crashes; empty/loading/error/permission/recovery all handled) and **5.3 PASS** with fixes applied: chart VoiceOver container labels + spoken value summaries (non-visual alternative), `setMilestoneAlertsEnabled` reverts when notifications denied (state consistency), recenter button 44pt tap target. | ✅ **build + 88/88 tests green** (added milestone-revert test) · SwiftLint/SwiftFormat clean · reviewer PASS | — |
 | 5.4 | Test coverage assessment: **88 tests** across all high-risk paths — tracking math (22 engine tests), persistence + crash recovery (14), permission states (8), AI degradation both branches (5), Apple Health (5), notifications/preferences (6), formatters/units (11), charts/decimation/widget (11), + 3 XCUITest flows. Full suite green via XcodeBuildMCP. | ✅ **88/88 green**; high-risk paths covered | — |
 | 5.5 | Performance & privacy pass: **verified no network anywhere except MapKit tiles** (no `URLSession`/`dataTask`/`http` in app/widget/shared code); **no `try!`/force-unwraps** in app code; **no PII logging** (only `error.localizedDescription`); **no third-party deps** (first-party Apple only — no SPM packages); **no secrets/API keys** (on-device AI). Perf: route decimation (≤300 pts) for smooth map; CoreLocation accuracy/distance filtering; background checkpoint/Live-Activity pushes throttled. | ✅ privacy claim **verified** ("nothing leaves the device except map tiles"); audited + reviewer-confirmed | — |
+| 5.6 | Launch & portfolio: real **app icon** (1024² no-alpha, white runner on the brand gradient — generated via AppKit), version bumped to **1.0.0**, README rewritten for the shipped app, `docs/case-study.md` fact-checked draft + `projects.ts` shape (real metrics only — frameworks, 88 tests, 100% on-device, $0; no invented numbers), `BUILD_LOG.md` complete. Tagged **v1.0.0**. | ✅ **build + 88/88 tests green** (icon compiles, v1.0.0) · SwiftLint/SwiftFormat clean | 🔴 **CJ steps:** sign with Apple ID + run on iPhone; capture screenshots / recording; TestFlight only if the $99/yr Developer Program is wanted |
+
+---
+
+## ✅ Project complete (v1.0.0)
+
+**Stride is a complete, private, on-device, production-grade native iOS run
+tracker with on-device Apple Intelligence.** All 24 tasks across 5 phases are
+implemented and verified: **build + 88/88 tests green** via XcodeBuildMCP,
+SwiftLint + SwiftFormat clean, ~25 atomic conventional commits, adversarial
+review per substantive task (which caught & fixed several real bugs — phantom
+distance on glitch timestamps, foreground-only crash-recovery checkpointing,
+keep-awake re-arm, silent final-save loss, milestone-toggle/denied state, AA
+contrast). Privacy verified: nothing leaves the device except MapKit tiles.
+
+**🔴 Remaining = CJ on-device confirmations only** (the simulator can't exercise
+these). Build everything is done; these are physical-device checks:
+- **2.2 + 2.3** — real outdoor GPS run tracks accurately + survives backgrounding/lock.
+- **2.4** — the live route map looks right on a real run.
+- **3.2** — a finished run appears in the **Apple Health** app with route + distance.
+- **4.1** — Live Activity + Dynamic Island show/update/end during a run.
+- **4.2** — the home-screen widget renders + deep-links to start a run.
+- **4.4** — "Start a run" works from Siri / Shortcuts.
+- **5.1** — a real on-device Apple Intelligence insight generates on a capable device.
+- **5.6** — sign with Apple ID, run on iPhone, capture portfolio screenshots/recording.
+
+To run on device: pick your Apple ID + iPhone in Xcode (free provisioning
+supports HealthKit, App Groups, and Live Activities) and ⌘R.
