@@ -67,6 +67,7 @@ struct HistoryView: View {
             Button("Delete Run", role: .destructive) {
                 modelContext.delete(run)
                 try? modelContext.save()
+                WidgetUpdater.refresh(modelContext: modelContext)
                 runToDelete = nil
             }
             Button("Cancel", role: .cancel) { runToDelete = nil }

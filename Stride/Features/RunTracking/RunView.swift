@@ -9,6 +9,7 @@ struct RunView: View {
     @Environment(RunRecorder.self) private var recorder
     @Environment(HealthSyncService.self) private var healthSync
     @Environment(LiveActivityController.self) private var liveActivity
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @State private var showStopConfirmation = false
     @State private var recoveredRun: Run?
@@ -205,6 +206,7 @@ struct RunView: View {
                     if let run = recorder.finish(session) {
                         Task { await healthSync.sync(run) }
                     }
+                    WidgetUpdater.refresh(modelContext: modelContext)
                 }
                 Button("Keep Running", role: .cancel) {}
             }

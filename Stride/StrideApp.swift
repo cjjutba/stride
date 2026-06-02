@@ -29,6 +29,13 @@ struct StrideApp: App {
                         Task { await liveActivity.update(from: session) }
                     }
                     configureForLaunchArguments()
+                    WidgetUpdater.refresh(modelContext: StrideModelContainer.shared.mainContext)
+                }
+                .onOpenURL { url in
+                    // Widget / Shortcuts deep link: stride://start → the Run tab.
+                    if url.scheme == "stride", url.host == "start" {
+                        navigation.showRun()
+                    }
                 }
         }
         .modelContainer(StrideModelContainer.shared)

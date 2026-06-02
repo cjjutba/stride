@@ -7,5 +7,6 @@ import WidgetKit
 struct StrideWidgetBundle: WidgetBundle {
     var body: some Widget {
         RunLiveActivity()
+        StrideStatsWidget()
     }
 }
