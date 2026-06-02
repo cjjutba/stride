@@ -2,8 +2,9 @@ import Charts
 import SwiftData
 import SwiftUI
 
-/// Weekly mileage bars and a pace-trend line over a selectable period. Each mark
-/// carries an accessibility label/value so VoiceOver exposes an audio graph.
+/// Weekly mileage bars and a pace-trend line over a selectable period. Each
+/// chart is a labelled VoiceOver element with a spoken value summary (the
+/// non-visual alternative), plus per-mark audio-graph data.
 struct RunChartsView: View {
     let runs: [Run]
     @State private var weeks = 8
@@ -19,6 +20,26 @@ struct RunChartsView: View {
 
     private var pacedBuckets: [WeekBucket] {
         buckets.filter { $0.paceSecPerKm != nil }
+    }
+
+    private func weekLabel(_ date: Date) -> String {
+        date.formatted(.dateTime.month().day())
+    }
+
+    private var mileageSummary: String {
+        let active = buckets.filter { $0.distanceMeters > 0 }
+        guard !active.isEmpty else { return "No distance recorded in this period." }
+        return active
+            .map { "\(weekLabel($0.weekStart)): \(DistanceFormatter.string(meters: $0.distanceMeters, unit: unit))" }
+            .joined(separator: ", ")
+    }
+
+    private var paceSummary: String {
+        pacedBuckets
+            .map {
+                "\(weekLabel($0.weekStart)): \(PaceFormatter.string(secondsPerKilometer: $0.paceSecPerKm, unit: unit))"
+            }
+            .joined(separator: ", ")
     }
 
     var body: some View {
@@ -53,6 +74,8 @@ struct RunChartsView: View {
             }
             .chartXAxis { AxisMarks(values: .stride(by: .weekOfYear)) }
             .frame(height: 160)
+            .accessibilityLabel("Weekly distance chart")
+            .accessibilityValue(mileageSummary)
         }
     }
 
@@ -87,6 +110,8 @@ struct RunChartsView: View {
             }
             .chartXAxis { AxisMarks(values: .stride(by: .weekOfYear)) }
             .frame(height: 160)
+            .accessibilityLabel("Pace trend chart")
+            .accessibilityValue(paceSummary)
         }
     }
 }

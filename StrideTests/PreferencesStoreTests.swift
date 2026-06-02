@@ -68,4 +68,15 @@ final class PreferencesStoreTests: XCTestCase {
         store.setDistanceUnit(.miles)
         XCTAssertEqual(store.distanceUnit, .miles)
     }
+
+    func testMilestoneToggleRevertsWhenNotificationsDenied() async throws {
+        let scheduler = FakeNotificationScheduler()
+        scheduler.grantsOnRequest = false
+        let (store, container) = try makeStore(scheduler)
+        _ = container
+
+        await store.setMilestoneAlertsEnabled(true)
+
+        XCTAssertFalse(store.milestoneAlertsEnabled, "milestone alerts revert when notifications are denied")
+    }
 }

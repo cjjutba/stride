@@ -56,9 +56,15 @@ final class PreferencesStore {
     }
 
     func setMilestoneAlertsEnabled(_ enabled: Bool) async {
+        if enabled, await ensureAuthorized() == false {
+            // Don't leave the toggle on if notifications were denied.
+            preferences.milestoneAlertsEnabled = false
+            save()
+            await refreshNotificationStatus()
+            return
+        }
         preferences.milestoneAlertsEnabled = enabled
         save()
-        if enabled { _ = await ensureAuthorized() }
         await refreshNotificationStatus()
     }
 

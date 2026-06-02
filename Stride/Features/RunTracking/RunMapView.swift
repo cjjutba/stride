@@ -52,7 +52,7 @@ struct RunMapView: View {
             Image(systemName: "location.fill")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.tint)
-                .padding(Spacing.sm)
+                .frame(minWidth: Metrics.minTapTarget, minHeight: Metrics.minTapTarget)
                 .background(.regularMaterial, in: Circle())
         }
         .padding(Spacing.md)
