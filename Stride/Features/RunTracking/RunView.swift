@@ -6,7 +6,11 @@ import UIKit
 /// `RunSessionStore`.
 struct RunView: View {
     @Environment(RunSessionStore.self) private var session
+    @Environment(RunRecorder.self) private var recorder
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showStopConfirmation = false
+    @State private var recoveredRun: Run?
+    @State private var didCheckRecovery = false
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 64
 
     /// Drives the ticking clock between location fixes.
@@ -17,8 +21,28 @@ struct RunView: View {
             content
                 .navigationTitle("Run")
         }
+        .task { checkForInterruptedRun() }
+        .alert("Resume your unfinished run?", isPresented: showRecoveryAlert, presenting: recoveredRun) { run in
+            Button("Resume") {
+                session.restore(from: run)
+                recorder.adopt(run)
+                recoveredRun = nil
+            }
+            Button("Discard", role: .destructive) {
+                recorder.discardInProgressRun()
+                recoveredRun = nil
+            }
+        } message: { _ in
+            Text("Stride found a run that was interrupted. Resume tracking it or discard it.")
+        }
         .onReceive(tick) { _ in
             if session.state == .active { session.refresh() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Flush a checkpoint the moment we background, before iOS may suspend.
+            if phase == .background, session.state == .active || session.state == .paused {
+                recorder.checkpoint(session)
+            }
         }
         .onChange(of: session.state) { _, newState in
             UIApplication.shared.isIdleTimerDisabled = (newState == .active)
@@ -156,9 +180,23 @@ struct RunView: View {
             .frame(maxWidth: .infinity, minHeight: Metrics.controlHeight)
             .accessibilityIdentifier("stopRunButton")
             .confirmationDialog("End this run?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
-                Button("End Run", role: .destructive) { session.stop() }
+                Button("End Run", role: .destructive) {
+                    session.stop()
+                    recorder.finish(session)
+                }
                 Button("Keep Running", role: .cancel) {}
             }
+    }
+
+    private var showRecoveryAlert: Binding<Bool> {
+        Binding(get: { recoveredRun != nil }, set: { if !$0 { recoveredRun = nil } })
+    }
+
+    /// On first appearance, surface any run interrupted by a crash / force-quit.
+    private func checkForInterruptedRun() {
+        guard !didCheckRecovery, session.state == .idle else { return }
+        didCheckRecovery = true
+        recoveredRun = recorder.recoverInProgressRun()
     }
 }
 

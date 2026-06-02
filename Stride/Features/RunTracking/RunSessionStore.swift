@@ -39,6 +39,11 @@ final class RunSessionStore {
     /// Unit preference, which sets the split length (km vs mile).
     var distanceUnit: DistanceUnit
 
+    /// Invoked every `checkpointEveryNFixes` accepted fixes so a recorder can
+    /// persist the in-progress run. Driven by location ingestion (not a UI timer),
+    /// so it keeps checkpointing while the app is backgrounded / screen-locked.
+    var onCheckpoint: ((RunSessionStore) -> Void)?
+
     // MARK: - Dependencies & tuning
 
     private let locationProvider: LocationProviding
@@ -53,6 +58,8 @@ final class RunSessionStore {
     private let maxPlausibleSpeed: CLLocationSpeed
     /// Window (seconds of moving time) for the "current pace" estimate.
     private let currentPaceWindow: TimeInterval
+    /// Fire `onCheckpoint` every this many accepted fixes.
+    private let checkpointEveryNFixes: Int
 
     // MARK: - Internal accounting
 
@@ -65,6 +72,7 @@ final class RunSessionStore {
     /// split computation (splits honor the unit at the time of recording).
     private var activeSplitDistanceMeters: Double = 1000
     private var paceSamples: [(distance: Double, time: TimeInterval)] = []
+    private var fixesSinceCheckpoint = 0
     private var locationTask: Task<Void, Never>?
     private var authorizationTask: Task<Void, Never>?
 
@@ -75,6 +83,7 @@ final class RunSessionStore {
         minimumSegmentMeters: CLLocationDistance = 1,
         maxPlausibleSpeed: CLLocationSpeed = 15,
         currentPaceWindow: TimeInterval = 20,
+        checkpointEveryNFixes: Int = 10,
         now: @escaping () -> Date = { Date() }
     ) {
         self.locationProvider = locationProvider
@@ -83,6 +92,7 @@ final class RunSessionStore {
         self.minimumSegmentMeters = minimumSegmentMeters
         self.maxPlausibleSpeed = maxPlausibleSpeed
         self.currentPaceWindow = currentPaceWindow
+        self.checkpointEveryNFixes = checkpointEveryNFixes
         self.now = now
         authorizationStatus = locationProvider.authorizationStatus
         observeAuthorization()
@@ -160,6 +170,36 @@ final class RunSessionStore {
         updateDerived()
     }
 
+    /// Re-seeds the engine from a persisted (interrupted) run, leaving it paused
+    /// so the user can resume — crash recovery (Task 3.1). The recovery gap isn't
+    /// bridged: the first fix after resuming seeds a fresh reference.
+    func restore(from run: Run) {
+        reset()
+        activeSplitDistanceMeters = distanceUnit.splitDistanceMeters
+        startedAt = run.startedAt
+        distanceMeters = run.distanceMeters
+        committedActiveTime = run.durationSeconds
+        movingDuration = run.durationSeconds
+        route = run.orderedRoute.map(\.asCLLocation)
+        lastAcceptedLocation = nil
+        splits = run.orderedSplits.map {
+            SplitData(
+                index: $0.index,
+                distanceMeters: $0.distanceMeters,
+                durationSeconds: $0.durationSeconds,
+                paceSecPerKm: $0.paceSecPerKm
+            )
+        }
+        // Derive from the actual split distances (unit-independent) rather than
+        // assuming the live unit matches the run's recording unit.
+        distanceAtLastSplit = run.orderedSplits.reduce(0) { $0 + $1.distanceMeters }
+        movingTimeAtLastSplit = movingDuration
+        averagePaceSecPerKm = distanceMeters > 0 ? movingDuration / (distanceMeters / 1000) : nil
+        state = .paused
+        locationProvider.startUpdates()
+        subscribeToLocations()
+    }
+
     // MARK: - Ingestion
 
     private func subscribeToLocations() {
@@ -194,6 +234,12 @@ final class RunSessionStore {
         updateDerived()
         updateCurrentPace()
         updateSplits()
+
+        fixesSinceCheckpoint += 1
+        if fixesSinceCheckpoint >= checkpointEveryNFixes {
+            fixesSinceCheckpoint = 0
+            onCheckpoint?(self)
+        }
     }
 
     // MARK: - Derived values
@@ -266,5 +312,6 @@ final class RunSessionStore {
         distanceAtLastSplit = 0
         movingTimeAtLastSplit = 0
         paceSamples.removeAll()
+        fixesSinceCheckpoint = 0
     }
 }

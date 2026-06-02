@@ -47,3 +47,9 @@ records a run end-to-end — permission-gated start, live GPS via the protocol
 gate green (57/57). **🔴 Awaiting CJ's on-device smoke:** real outdoor run tracks
 accurately, survives backgrounding/screen-lock, and the map looks right. →
 Proceed to `03-phase-history-health.md` (persistence + Health + history + charts).
+
+## Phase 3 — History & Health
+
+| Task | Summary | Gate | On-device smoke |
+|---|---|---|---|
+| 3.1 | Persist a completed run: `RunRecorder` saves Run + RoutePoints (incremental append) + Splits on stop; **background-safe checkpointing** (driven by the engine's `onCheckpoint` callback fired during location ingestion + a flush on `scenePhase.background` — not a foreground timer) + recovery alert on launch (`restore(from:)` re-seeds the engine to paused; resume or discard). | ✅ **build + 64/64 tests green** (7 recorder tests inc. **no duplicate run after recover→resume→finish** and **checkpoint fires from ingestion**) · SwiftLint/SwiftFormat clean · adversarial reviewer **found 2 critical data-loss bugs → both fixed** (foreground-only checkpointing missed backgrounded runs; final-save failure silently swallowed) | — |
