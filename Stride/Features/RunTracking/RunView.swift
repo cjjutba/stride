@@ -8,10 +8,12 @@ struct RunView: View {
     @Environment(RunSessionStore.self) private var session
     @Environment(RunRecorder.self) private var recorder
     @Environment(HealthSyncService.self) private var healthSync
+    @Environment(LiveActivityController.self) private var liveActivity
     @Environment(\.scenePhase) private var scenePhase
     @State private var showStopConfirmation = false
     @State private var recoveredRun: Run?
     @State private var didCheckRecovery = false
+    @State private var liveActivityTicks = 0
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 64
 
     /// Drives the ticking clock between location fixes.
@@ -37,7 +39,13 @@ struct RunView: View {
             Text("Stride found a run that was interrupted. Resume tracking it or discard it.")
         }
         .onReceive(tick) { _ in
-            if session.state == .active { session.refresh() }
+            guard session.state == .active else { return }
+            session.refresh()
+            liveActivityTicks += 1
+            if liveActivityTicks >= 2 { // throttle Live Activity pushes to ~2s
+                liveActivityTicks = 0
+                Task { await liveActivity.update(from: session) }
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             // Flush a checkpoint the moment we background, before iOS may suspend.
@@ -47,6 +55,17 @@ struct RunView: View {
         }
         .onChange(of: session.state) { _, newState in
             UIApplication.shared.isIdleTimerDisabled = (newState == .active)
+            switch newState {
+            case .active:
+                liveActivity.start(unit: session.distanceUnit, startedAt: session.startedAt ?? Date())
+                Task { await liveActivity.update(from: session) }
+            case .paused:
+                Task { await liveActivity.update(from: session) }
+            case .stopped:
+                Task { await liveActivity.end() }
+            case .idle:
+                break
+            }
         }
         // Re-arm on appear so the screen stays awake when returning to the tab
         // mid-run (onChange doesn't fire if the state didn't change while away).

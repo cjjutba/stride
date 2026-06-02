@@ -11,6 +11,7 @@ struct StrideApp: App {
     @State private var runSession = RunSessionFactory.make()
     @State private var recorder = RunRecorder(modelContext: StrideModelContainer.shared.mainContext)
     @State private var healthSync = HealthSyncFactory.make()
+    @State private var liveActivity = LiveActivityController()
 
     var body: some Scene {
         WindowGroup {
@@ -19,10 +20,14 @@ struct StrideApp: App {
                 .environment(runSession)
                 .environment(recorder)
                 .environment(healthSync)
+                .environment(liveActivity)
                 .task {
-                    // Checkpoint from location ingestion so it keeps persisting
-                    // the in-progress run while backgrounded / screen-locked.
-                    runSession.onCheckpoint = { recorder.checkpoint($0) }
+                    // Checkpoint + push the Live Activity from location ingestion
+                    // so both keep working while backgrounded / screen-locked.
+                    runSession.onCheckpoint = { session in
+                        recorder.checkpoint(session)
+                        Task { await liveActivity.update(from: session) }
+                    }
                     configureForLaunchArguments()
                 }
         }

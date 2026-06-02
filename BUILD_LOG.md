@@ -63,3 +63,9 @@ tracker — record → persist (with crash recovery) → sync to Apple Health �
 history → run detail (map + splits) → charts. Gate green (75/75). **🔴 Awaiting
 CJ on-device:** the Apple Health write (run appears in Health with route). →
 Proceed to `04-phase-flair.md` (Live Activity / widget / notifications).
+
+## Phase 4 — Modern iOS flair
+
+| Task | Summary | Gate | On-device smoke |
+|---|---|---|---|
+| 4.1 | Live Activity + Dynamic Island: new **`StrideWidgets` Widget Extension** target (XcodeGen, App Group, shared `RunActivityAttributes`); `RunLiveActivity` (lock-screen layout + compact/minimal/expanded Dynamic Island); `LiveActivityController` start/throttled-update(~2s)/end driven from `RunView` + the engine's background checkpoint path; `NSSupportsLiveActivities`. (`@preconcurrency import ActivityKit` since `Activity` isn't Sendable.) | ✅ **build + 75/75 tests green** (widget extension builds + embeds; run-cycle UITest still green) · SwiftLint/SwiftFormat clean | 🔴 **CJ on-device smoke:** Live Activity shows + updates on the lock screen and Dynamic Island during a run, and ends correctly (simulator can't fully exercise these) |

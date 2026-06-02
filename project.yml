@@ -30,6 +30,10 @@ targets:
     platform: iOS
     sources:
       - path: Stride
+      - path: Shared
+    dependencies:
+      - target: StrideWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cjjutba.stride
@@ -41,6 +45,26 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: NO
         ENABLE_PREVIEWS: YES
+
+  StrideWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: StrideWidgets
+      - path: Shared
+      - path: Stride/Support/Formatters.swift
+      - path: Stride/Models/DistanceUnit.swift
+      - path: Stride/DesignSystem/Spacing.swift
+      - path: Stride/DesignSystem/StrideColor.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cjjutba.stride.widgets
+        PRODUCT_NAME: StrideWidgets
+        INFOPLIST_FILE: StrideWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: StrideWidgets/StrideWidgets.entitlements
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
 
   StrideTests:
     type: bundle.unit-test
