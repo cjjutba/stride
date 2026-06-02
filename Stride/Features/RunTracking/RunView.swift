@@ -8,7 +8,6 @@ struct RunView: View {
     @Environment(RunSessionStore.self) private var session
     @State private var showStopConfirmation = false
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 64
-    @ScaledMetric(relativeTo: .title) private var distanceSize: CGFloat = 40
 
     /// Drives the ticking clock between location fixes.
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -62,11 +61,12 @@ struct RunView: View {
     }
 
     private var runContent: some View {
-        VStack(spacing: Spacing.lg) {
+        VStack(spacing: Spacing.md) {
             timeDisplay
-            distanceDisplay
-            paceRow
-            Spacer()
+            RunMapView(coordinates: RouteDecimator.decimate(session.route.map(\.coordinate)))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+            statsRow
             controls
         }
         .padding()
@@ -88,42 +88,41 @@ struct RunView: View {
         .accessibilityAddTraits(.updatesFrequently)
     }
 
-    private var distanceDisplay: some View {
+    private var statsRow: some View {
+        HStack(spacing: 0) {
+            stat("Distance", DistanceFormatter.string(meters: session.distanceMeters, unit: session.distanceUnit))
+            Divider().frame(height: 36)
+            stat(
+                "Pace",
+                PaceFormatter.string(secondsPerKilometer: session.currentPaceSecPerKm, unit: session.distanceUnit)
+            )
+            Divider().frame(height: 36)
+            stat(
+                "Avg Pace",
+                PaceFormatter.string(secondsPerKilometer: session.averagePaceSecPerKm, unit: session.distanceUnit)
+            )
+        }
+        .padding(.vertical, Spacing.sm)
+        .strideCard(padding: Spacing.sm)
+    }
+
+    private func stat(_ label: String, _ value: String) -> some View {
         VStack(spacing: Spacing.xs) {
-            Text("Distance").strideStatLabel()
-            Text(DistanceFormatter.string(meters: session.distanceMeters, unit: session.distanceUnit))
-                .font(.system(size: distanceSize, weight: .bold, design: .rounded))
+            Text(value)
+                .font(.title3.weight(.bold))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(StrideColor.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Distance")
-        .accessibilityValue(DistanceFormatter.string(meters: session.distanceMeters, unit: session.distanceUnit))
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
         .accessibilityAddTraits(.updatesFrequently)
-    }
-
-    private var paceRow: some View {
-        HStack(spacing: Spacing.md) {
-            StatTile(
-                label: "Pace",
-                value: PaceFormatter.string(
-                    secondsPerKilometer: session.currentPaceSecPerKm,
-                    unit: session.distanceUnit
-                ),
-                systemImage: "speedometer"
-            )
-            .accessibilityAddTraits(.updatesFrequently)
-            StatTile(
-                label: "Avg Pace",
-                value: PaceFormatter.string(
-                    secondsPerKilometer: session.averagePaceSecPerKm,
-                    unit: session.distanceUnit
-                ),
-                systemImage: "chart.line.flattop"
-            )
-            .accessibilityAddTraits(.updatesFrequently)
-        }
     }
 
     @ViewBuilder
