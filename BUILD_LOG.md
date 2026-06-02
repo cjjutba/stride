@@ -30,3 +30,9 @@ SwiftData persists (10 persistence tests); system services mockable behind
 protocols (8 abstraction tests); build/test/UI gate green via XcodeBuildMCP
 (19/19); GPX fixture usable; `BUILD_LOG.md` maintained. No on-device smokes
 required in Phase 1. → Proceed to Phase 2 (tracking).
+
+## Phase 2 — Core tracking
+
+| Task | Summary | Gate | On-device smoke |
+|---|---|---|---|
+| 2.1 | `RunSessionStore` `@Observable` engine (TDD): Haversine distance (accuracy/jitter/speed/out-of-order filtered), moving time excl. pauses (injected clock), current+avg pace, idle→active→paused→active→stopped state machine, per-km/mile splits (unit locked at start). `GeoMath` Haversine, `SplitData` value type. No CoreLocation-manager dependency. | ✅ **build + 41/41 tests green** (jitter, paused gaps, zero movement, unit switch, glitch timestamps, multi-split) · SwiftLint/SwiftFormat clean · adversarial reviewer PASS (**found+fixed a real bug:** `deltaTime<=0` bypassed the speed filter → phantom distance) | — (pure logic; real GPS in 2.2) |
