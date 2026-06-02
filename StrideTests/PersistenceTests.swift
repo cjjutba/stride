@@ -124,13 +124,13 @@ final class PersistenceTests: XCTestCase {
     func testRouteAndSplitsPersistAndRefetchWithTheRun() throws {
         let container = try StrideModelContainer.inMemory()
         let context = container.mainContext
-        let run = DemoData.makeSampleRun(daysAgo: 0)
+        let run = DemoData.makeSampleRun(index: 0)
         context.insert(run)
         try context.save()
 
         // Refetch the run fresh and confirm its relationships round-tripped.
         let refetched = try XCTUnwrap(PersistenceService(modelContext: context).completedRuns().first)
-        XCTAssertEqual(refetched.orderedRoute.count, 11)
+        XCTAssertEqual(refetched.orderedRoute.count, 12)
         XCTAssertEqual(refetched.orderedSplits.map(\.index), [1, 2, 3, 4, 5])
         XCTAssertEqual(refetched.distanceMeters, 5000)
     }

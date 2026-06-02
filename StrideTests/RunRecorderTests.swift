@@ -161,7 +161,7 @@ final class RunRecorderTests: XCTestCase {
     func testRestoreReseedsEngineToPausedWithoutDataLoss() throws {
         let container = try StrideModelContainer.inMemory()
         let context = container.mainContext
-        let run = DemoData.makeSampleRun(daysAgo: 0)
+        let run = DemoData.makeSampleRun(index: 0)
         run.endedAt = nil // simulate an interrupted run
         context.insert(run)
         try context.save()

@@ -1,20 +1,80 @@
+import SwiftData
 import SwiftUI
 
-/// Placeholder for the run history list (built in Phase 3). Shows the empty
-/// state that the real `@Query`-backed list will fall back to.
+/// Browse past runs. A `@Query`-backed list of completed runs with summary rows,
+/// an empty state, and delete-with-confirmation.
 struct HistoryView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(
+        filter: #Predicate<Run> { $0.endedAt != nil },
+        sort: \Run.startedAt,
+        order: .reverse
+    )
+    private var runs: [Run]
+
+    @State private var runToDelete: Run?
+
+    private var unit: DistanceUnit {
+        .localeDefault
+    }
+
     var body: some View {
         NavigationStack {
-            ContentUnavailableView {
-                Label("No Runs Yet", systemImage: "figure.run")
-            } description: {
-                Text("Your completed runs will appear here once you finish your first run.")
+            Group {
+                if runs.isEmpty {
+                    emptyState
+                } else {
+                    runList
+                }
             }
             .navigationTitle("History")
+        }
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label("No Runs Yet", systemImage: "figure.run")
+        } description: {
+            Text("Your completed runs will appear here once you finish your first run.")
+        }
+    }
+
+    private var runList: some View {
+        List {
+            ForEach(runs) { run in
+                NavigationLink {
+                    RunDetailView(run: run)
+                } label: {
+                    RunRow(run: run, unit: unit)
+                }
+            }
+            .onDelete { offsets in
+                if let index = offsets.first { runToDelete = runs[index] }
+            }
+        }
+        .confirmationDialog(
+            "Delete this run?",
+            isPresented: Binding(get: { runToDelete != nil }, set: { if !$0 { runToDelete = nil } }),
+            titleVisibility: .visible,
+            presenting: runToDelete
+        ) { run in
+            Button("Delete Run", role: .destructive) {
+                modelContext.delete(run)
+                try? modelContext.save()
+                runToDelete = nil
+            }
+            Button("Cancel", role: .cancel) { runToDelete = nil }
+        } message: { _ in
+            Text("This permanently removes the run and its route from Stride.")
         }
     }
 }
 
 #Preview {
-    HistoryView()
+    let container = try? StrideModelContainer.inMemory()
+    if let container {
+        DemoData.seed(into: container.mainContext)
+        return AnyView(HistoryView().modelContainer(container))
+    }
+    return AnyView(HistoryView())
 }

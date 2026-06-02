@@ -48,4 +48,25 @@ final class StrideUITests: XCTestCase {
 
         XCTAssertTrue(start.waitForExistence(timeout: 5), "Controls return to Start after stopping")
     }
+
+    /// Seeded history lists runs, opens a detail, and supports delete-with-confirm.
+    @MainActor
+    func testHistoryListShowsRunsAndDeletes() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-StrideResetStore", "-StrideSeedDemo", "-StrideStartTab", "history"]
+        app.launch()
+
+        let firstRow = app.cells.firstMatch
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 10), "seeded runs should appear in History")
+
+        firstRow.tap()
+        XCTAssertTrue(app.staticTexts["Distance"].waitForExistence(timeout: 5), "tapping a run opens its detail")
+        app.navigationBars.buttons.firstMatch.tap() // back
+
+        let rowToDelete = app.cells.firstMatch
+        rowToDelete.swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Delete Run"].waitForExistence(timeout: 5))
+        app.buttons["Delete Run"].tap()
+    }
 }
