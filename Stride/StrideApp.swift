@@ -7,6 +7,7 @@ import SwiftUI
 /// local (SwiftData) — see `design/data-model.md`.
 @main
 struct StrideApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var navigation = AppNavigation()
     @State private var runSession = RunSessionFactory.make()
     @State private var recorder = RunRecorder(modelContext: StrideModelContainer.shared.mainContext)
@@ -39,10 +40,17 @@ struct StrideApp: App {
                     runSession.distanceUnit = preferences.distanceUnit
                     configureForLaunchArguments()
                     WidgetUpdater.refresh(modelContext: StrideModelContainer.shared.mainContext)
+                    if StartRunSignal.consumeStart() { navigation.showRun() }
                 }
                 .onOpenURL { url in
                     // Widget / Shortcuts deep link: stride://start → the Run tab.
                     if url.scheme == "stride", url.host == "start" {
+                        navigation.showRun()
+                    }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    // Siri / Shortcuts "Start a run" opens the app; act on it here.
+                    if phase == .active, StartRunSignal.consumeStart() {
                         navigation.showRun()
                     }
                 }
