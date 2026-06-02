@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+
+# XcodeGen — Stride.xcodeproj is generated from project.yml (the source of
+# truth). Run `xcodegen generate` after cloning, before opening in Xcode.
+Stride.xcodeproj/

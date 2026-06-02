@@ -1,0 +1,86 @@
+# Stride — XcodeGen project specification (source of truth for the Xcode project).
+# Regenerate the .xcodeproj with: xcodegen generate
+# The generated Stride.xcodeproj is git-ignored; project.yml is what we version.
+
+name: Stride
+
+options:
+  bundleIdPrefix: com.cjjutba
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Stride:
+    type: application
+    platform: iOS
+    sources:
+      - path: Stride
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cjjutba.stride
+        PRODUCT_NAME: Stride
+        INFOPLIST_FILE: Stride/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_PREVIEWS: YES
+
+  StrideTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: StrideTests
+    dependencies:
+      - target: Stride
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cjjutba.stride.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  StrideUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StrideUITests
+    dependencies:
+      - target: Stride
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cjjutba.stride.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Stride:
+    build:
+      targets:
+        Stride: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - StrideTests
+        - StrideUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,22 @@
+# Stride — Build Log
+
+One line per task: the commit, the Definition-of-Done gate result, and any
+pending on-device smoke that only CJ can perform. Gate per `prompts/00-master.md`:
+XcodeBuildMCP **build** + **test** green on the iPhone 17 Pro simulator (iOS 26.2),
+SwiftLint clean, reviewer PASS, handled states, committed.
+
+**Toolchain:** Xcode 26.3 · Swift 6.2.4 · iPhone 17 Pro sim (iOS 26.2) ·
+XcodeGen 2.45.4 · SwiftLint 0.63.3 · SwiftFormat 0.61.1. Project generated from
+`project.yml` (the `.xcodeproj` is git-ignored — run `xcodegen generate`).
+
+> **Decision (Task 1.1):** the plan said "scaffold via XcodeBuildMCP," but the
+> scaffolding workflow was not enabled in this session (simulator workflow only).
+> Per CJ's call, the project is generated with **XcodeGen** (a dev-only tool, never
+> linked into the app — the app stays 100% first-party Apple). The `.xcodeproj` is
+> git-ignored; `project.yml` is the source of truth.
+
+## Phase 1 — Foundation
+
+| Task | Summary | Gate | On-device smoke |
+|---|---|---|---|
+| 1.1 | Scaffold SwiftUI app `Stride` (iOS 26, Swift 6 strict concurrency) via XcodeGen; folder structure per `architecture.md`; app entry; SwiftLint/SwiftFormat configs; `.gitignore`; git init. | ✅ build SUCCEEDED · launches in sim (screenshot) · SwiftLint + SwiftFormat clean · self-verified | — |
