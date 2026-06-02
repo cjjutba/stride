@@ -1,0 +1,49 @@
+# Continuous integration for Stride.
+#
+# NOTE: the authoritative gate is the LOCAL XcodeBuildMCP build + test loop (see
+# docs/testing.md). This workflow is a secondary safety net that runs the same
+# build + tests on a GitHub-hosted macOS runner using plain xcodebuild (MCP is
+# not available in CI). It is best-effort and has not been run against a remote
+# yet (the repo has no GitHub remote configured).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build & Test
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26.3
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app || true
+
+      - name: Install tooling
+        run: brew install xcodegen swiftlint swiftformat
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: SwiftLint
+        run: swiftlint lint --strict
+
+      - name: SwiftFormat (lint)
+        run: swiftformat --lint .
+
+      - name: Build & test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Stride.xcodeproj \
+            -scheme Stride \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            CODE_SIGNING_ALLOWED=NO

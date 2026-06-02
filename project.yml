@@ -46,6 +46,11 @@ targets:
     platform: iOS
     sources:
       - path: StrideTests
+        excludes:
+          - "Fixtures/**"
+      # GPX fixtures must be copied into the test bundle as resources.
+      - path: StrideTests/Fixtures
+        buildPhase: resources
     dependencies:
       - target: Stride
     settings:

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Stride test fixture" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>Stride test route</name>
+    <trkseg>
+      <trkpt lat="14.59950" lon="120.98420"><ele>12.0</ele><time>2026-06-01T06:30:00Z</time></trkpt>
+      <trkpt lat="14.59968" lon="120.98432"><ele>12.3</ele><time>2026-06-01T06:30:12Z</time></trkpt>
+      <trkpt lat="14.59986" lon="120.98445"><ele>12.5</ele><time>2026-06-01T06:30:24Z</time></trkpt>
+      <trkpt lat="14.60004" lon="120.98458"><ele>12.8</ele><time>2026-06-01T06:30:36Z</time></trkpt>
+      <trkpt lat="14.60022" lon="120.98470"><ele>13.0</ele><time>2026-06-01T06:30:48Z</time></trkpt>
+      <trkpt lat="14.60041" lon="120.98481"><ele>13.2</ele><time>2026-06-01T06:31:00Z</time></trkpt>
+      <trkpt lat="14.60060" lon="120.98490"><ele>13.5</ele><time>2026-06-01T06:31:12Z</time></trkpt>
+      <trkpt lat="14.60079" lon="120.98497"><ele>13.6</ele><time>2026-06-01T06:31:24Z</time></trkpt>
+      <trkpt lat="14.60098" lon="120.98503"><ele>13.8</ele><time>2026-06-01T06:31:36Z</time></trkpt>
+      <trkpt lat="14.60117" lon="120.98508"><ele>14.0</ele><time>2026-06-01T06:31:48Z</time></trkpt>
+      <trkpt lat="14.60136" lon="120.98512"><ele>14.1</ele><time>2026-06-01T06:32:00Z</time></trkpt>
+      <trkpt lat="14.60155" lon="120.98514"><ele>14.3</ele><time>2026-06-01T06:32:12Z</time></trkpt>
+      <trkpt lat="14.60174" lon="120.98515"><ele>14.5</ele><time>2026-06-01T06:32:24Z</time></trkpt>
+      <trkpt lat="14.60193" lon="120.98514"><ele>14.6</ele><time>2026-06-01T06:32:36Z</time></trkpt>
+      <trkpt lat="14.60212" lon="120.98512"><ele>14.8</ele><time>2026-06-01T06:32:48Z</time></trkpt>
+      <trkpt lat="14.60231" lon="120.98508"><ele>15.0</ele><time>2026-06-01T06:33:00Z</time></trkpt>
+      <trkpt lat="14.60250" lon="120.98503"><ele>15.1</ele><time>2026-06-01T06:33:12Z</time></trkpt>
+      <trkpt lat="14.60269" lon="120.98497"><ele>15.3</ele><time>2026-06-01T06:33:24Z</time></trkpt>
+      <trkpt lat="14.60288" lon="120.98490"><ele>15.5</ele><time>2026-06-01T06:33:36Z</time></trkpt>
+      <trkpt lat="14.60307" lon="120.98482"><ele>15.6</ele><time>2026-06-01T06:33:48Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
